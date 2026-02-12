@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Valentine</title>
+    <style>
+        :root{
+            --bg:#ffe6ec;
+            --card:#fff0f4;
+            --accent:#ff6b9a;
+            --muted:#ffb6c1;
+            --text:#6b2330;
+            --radius:14px;
+            --transition:300ms cubic-bezier(.2,.9,.2,1);
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+            background:linear-gradient(135deg,var(--bg),#ffdff0);
+            color:var(--text);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+
+        .card{
+            background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,240,247,0.95));
+            border-radius:22px;
+            padding:36px;
+            width:min(680px,92vw);
+            text-align:center;
+            box-shadow:0 10px 30px rgba(107,35,48,0.12);
+            position:relative;
+            overflow:hidden;
+        }
+
+        h1{
+            margin:0 0 20px 0;
+            font-size: clamp(28px, 6vw, 44px);
+            letter-spacing: -0.02em;
+            color:var(--text);
+        }
+
+        .sub{
+            margin:0 0 24px 0;
+            color:#b84b66;
+            font-weight:600;
+            opacity:.9;
+        }
+
+        .btns{
+            display:flex;
+            gap:18px;
+            justify-content:center;
+            align-items:center;
+            margin-bottom:18px;
+            position:relative;
+            height:70px; /* space for moving button */
+        }
+
+        button.action{
+            background:linear-gradient(180deg,#fff,#ffeef6);
+            border:2px solid rgba(255,107,154,0.12);
+            color:var(--accent);
+            padding:14px 22px;
+            border-radius:999px;
+            font-size:18px;
+            font-weight:700;
+            cursor:pointer;
+            box-shadow:0 6px 18px rgba(255,107,154,0.12);
+            transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+            user-select:none;
+            transform-origin:center;
+        }
+
+        button.action:hover{
+            transform:translateY(-6px) scale(1.03);
+            box-shadow:0 18px 30px rgba(255,107,154,0.14);
+        }
+
+        #yesBtn{
+            background:linear-gradient(180deg,#fff6fb,#fff0f4);
+            border:2px solid rgba(255,107,154,0.18);
+            color:#b1003a;
+        }
+
+        #noBtn{
+            background:linear-gradient(180deg,#fff,#ffeef0);
+            border:2px solid rgba(255,180,190,0.12);
+            color:#ad2a45;
+            position:relative; /* will switch to absolute when evasive */
+            transition: transform 220ms cubic-bezier(.2,.9,.2,1), left var(--transition), top var(--transition);
+        }
+
+        .hidden{display:none}
+
+        .result{
+            margin-top:18px;
+            opacity:0;
+            transform:translateY(8px);
+            transition: opacity 420ms ease, transform 420ms ease;
+            display:none;
+        }
+
+        .result.show{
+            display:block;
+            opacity:1;
+            transform:translateY(0);
+        }
+
+        .result img{
+            margin-top:12px;
+            width:min(420px,86%);
+            max-height:360px;
+            border-radius:12px;
+            display:block;
+            margin-left:auto;
+            margin-right:auto;
+            box-shadow:0 14px 40px rgba(107,35,48,0.12);
+            transition: transform 420ms ease;
+        }
+
+        /* little heartbeat for yes when it grows */
+        @keyframes heartbeat {
+            0%{ transform:scale(1) }
+            30%{ transform:scale(1.15) }
+            60%{ transform:scale(1.05) }
+            100%{ transform:scale(1) }
+        }
+
+        .cute-note{
+            margin-top:8px;
+            color:#9a374f;
+            font-size:14px;
+            opacity:.85;
+        }
+
+        footer{
+            margin-top:14px;
+            font-size:12px;
+            color:#8b2f45;
+            opacity:.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="card">
+        <h1>Ivona will you be my Valentine?</h1>
+        <p class="sub">Pazljivo biraj... ♥</p>
+
+        <div class="btns" id="btns">
+            <button class="action" id="yesBtn">Da</button>
+            <button class="action" id="noBtn">Ne</button>
+        </div>
+
+        <div class="result" id="result">
+            <div id="message" style="font-weight:700;font-size:20px;color:#6b2330">Znao sam da ces reci da ❤️</div>
+            <img id="loveImg" src="data:image/jpeg;base64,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" alt="romantic">
+        </div>
+
+        <div class="cute-note">💕</div>
+        <footer></footer>
+    </div>
+
+    <script>
+        (function(){
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const btns = document.getElementById('btns');
+            const card = document.getElementById('card');
+            const result = document.getElementById('result');
+
+            let noState = 0; // 0: No, 1: Are you sure?, 2: Last chance
+            let lastActive = false;
+            let yesScale = 1;
+            let lastInitialPos = {left:0,top:0,width:0,height:0};
+            let containerRect, btnRect;
+
+            // Accept flow: hide buttons, show message & image
+            function accept(){
+                btns.style.display = 'none';
+                result.classList.add('show');
+            }
+
+            yesBtn.addEventListener('click', accept);
+
+            noBtn.addEventListener('click', (e)=>{
+                if(noState === 0){
+                    noBtn.textContent = 'Da li si sigurna?';
+                    noState = 1;
+                } else if(noState === 1){
+                    noBtn.textContent = 'Poslednja sansa...';
+                    noState = 2;
+                    enterLastChance();
+                } else {
+                    // when already "Last chance": each click increases the Yes button significantly
+                    yesScale = Math.min(yesScale + 0.45, 6);
+                    yesBtn.style.transform = `scale(${yesScale})`;
+                    yesBtn.style.transition = 'transform 260ms cubic-bezier(.2,.9,.2,1)';
+                    // small heartbeat animation
+                    yesBtn.animate([{transform:`scale(${yesScale})`},{transform:`scale(${Math.min(yesScale+0.15,7)})`},{transform:`scale(${yesScale})`}],{duration:420, easing:'ease'});
+                }
+            });
+
+            function enterLastChance(){
+                lastActive = true;
+                // make the noBtn absolute so it can move
+                containerRect = btns.getBoundingClientRect();
+                btnRect = noBtn.getBoundingClientRect();
+                lastInitialPos = {
+                    left: btnRect.left - containerRect.left,
+                    top: btnRect.top - containerRect.top,
+                    width: btnRect.width,
+                    height: btnRect.height
+                };
+                // set computed absolute positioning (relative to btns)
+                noBtn.style.position = 'absolute';
+                noBtn.style.left = lastInitialPos.left + 'px';
+                noBtn.style.top = lastInitialPos.top + 'px';
+                noBtn.style.transition = 'left 260ms ease, top 260ms ease, transform 180ms ease';
+                document.addEventListener('mousemove', onMove);
+                // small playful wiggle
+                noBtn.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:600, iterations:1});
+            }
+
+            function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+            function onMove(e){
+                if(!lastActive) return;
+                // update rects
+                containerRect = btns.getBoundingClientRect();
+                btnRect = noBtn.getBoundingClientRect();
+
+                const mx = e.clientX - containerRect.left;
+                const my = e.clientY - containerRect.top;
+
+                const btnCenterX = (btnRect.left - containerRect.left) + btnRect.width/2;
+                const btnCenterY = (btnRect.top - containerRect.top) + btnRect.height/2;
+
+                const dx = btnCenterX - mx;
+                const dy = btnCenterY - my;
+                const dist = Math.hypot(dx,dy);
+
+                const threshold = 140; // px
+                if(dist < threshold){
+                    // compute how far to push
+                    const push = (threshold - dist) * 2.9;
+                    const nx = dx / (dist || 1) * push;
+                    const ny = dy / (dist || 1) * push;
+
+                    let newLeft = lastInitialPos.left + nx;
+                    let newTop = lastInitialPos.top + ny;
+
+                    // clamp within container
+                    const maxLeft = containerRect.width - lastInitialPos.width - 8;
+                    const maxTop = containerRect.height - lastInitialPos.height - 8;
+                    newLeft = clamp(newLeft, 8, Math.max(8, maxLeft));
+                    newTop = clamp(newTop, 8, Math.max(8, maxTop));
+
+                    noBtn.style.left = newLeft + 'px';
+                    noBtn.style.top = newTop + 'px';
+                } else {
+                    // gently return to initial spot
+                    noBtn.style.left = lastInitialPos.left + 'px';
+                    noBtn.style.top = lastInitialPos.top + 'px';
+                }
+            }
+
+            // make the experience feel fluid on touch as well
+            document.addEventListener('touchmove', (ev)=>{
+                if(!lastActive) return;
+                const t = ev.touches[0];
+                if(t) onMove(t);
+            }, {passive:true});
+
+            // ensure responsive reset when window resizes
+            window.addEventListener('resize', ()=>{
+                if(!lastActive) return;
+                // recompute initial relative position (keep wherever it is now)
+                containerRect = btns.getBoundingClientRect();
+                btnRect = noBtn.getBoundingClientRect();
+                lastInitialPos.left = btnRect.left - containerRect.left;
+                lastInitialPos.top = btnRect.top - containerRect.top;
+            });
+
+            // small accessibility: keyboard support for yes/no
+            yesBtn.addEventListener('keydown', (e)=>{ if(e.key==='Enter') accept(); });
+            noBtn.addEventListener('keydown', (e)=>{
+                if(e.key==='Enter'){
+                    noBtn.click();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
